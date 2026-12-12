@@ -1,0 +1,35 @@
+services:
+  servidor-logs:
+    build: ./servidor
+    image: servidor-logs:1.0
+    container_name: servidor-logs
+    restart: unless-stopped
+    ports:
+      - "5514:514/udp"
+    volumes:
+      - ./logs:/var/log/remote
+    networks:
+      logs-network:
+        ipv4_address: 172.30.0.10
+
+  webmin:
+    build: ./webmin
+    image: webmin-logs:1.0
+    container_name: webmin-logs
+    restart: unless-stopped
+    ports:
+      - "10000:10000"
+    volumes:
+      - ./logs:/var/log/remote:ro
+    depends_on:
+      - servidor-logs
+    networks:
+      logs-network:
+        ipv4_address: 172.30.0.20
+
+networks:
+  logs-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
